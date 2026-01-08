@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fever-postgres
+    environment:
+      POSTGRES_DB: feverdb
+      POSTGRES_USER: fever_user
+      POSTGRES_PASSWORD: fever_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: fever-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: default
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: feverdb
+      DB_USER: fever_user
+      DB_PASSWORD: fever_pass
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
